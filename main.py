@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 
 import utils
 import training.training as training
+import training.loss_functions as losses
 from problems.heat_equation import construct_heat_data
 from models import neuralNetwork  
 
@@ -13,7 +14,7 @@ from models import neuralNetwork
 #############################
 
 torch.manual_seed(1026)
-Niter = 100
+Niter = 1000
 batch_size = 512
 
 ################
@@ -43,9 +44,9 @@ model = neuralNetwork.NeuralNetwork(1, [50,50,50,50,50])
 # 3. Train model #
 ##################
 
-loss = torch.nn.MSELoss()
+loss = losses.mean_squared_error  # if using pytorch function: torch.nn.MSELoss()
 optimizer = torch.optim.Adam(model.parameters())
-training_outcomes = training.train(optimizer, model, loss, train_dataloader, device, Niter)  # now outputs a dictionary and the trained model
+training_outcomes = training.train(optimizer, model, loss, train_dataloader, device, "testNN", Niter)  # now outputs a dictionary and the trained model
 
 #################
 # 4. Test model #
@@ -57,18 +58,16 @@ test_dataloader = DataLoader(test_data, batch_size=batch_size)
 test_stats = test_dataloader.dataset.compute_stats()
 test_outcomes = training.test(test_dataloader, model, test_loss, device)
 
-###################
+#################### 
 # 5. Plot results #
 ###################
 
-#utils.plot_training_loss(training_outcomes[0]["epoch_losses"], Niter)
-#utils.plot_parameter_gradients(training_outcomes[0]["parameter_gradients"], Niter, "./images", "testNN")
+utils.plot_training_loss(training_outcomes[0]["epoch_losses"], Niter, "./results", "testNN")
+utils.plot_parameter_gradients(training_outcomes[0]["parameter_gradients"], Niter, "./results", "testNN")
 #utils.plot_predictions(test_data.get_data(), test_data.get_y(), test_outcomes[0], '', 'testNN')
 
 # TODOs:
-# 1. update utils.plot_predictions()
-# 2. implement pytorch Dataset classes instead of using numpy in construct_heat_data
-# 3. set training.training.train() to save model checkpoints every 1000 epochs
+# 1. figure out coordinate gradients for constructing pde library terms (applies both to DeepMoD and PDE-READ)
+# 2. fix utils.plot_predictions()
+# 3. get Indrajit's help with scc, noisy simulated data, inspecting gradient plots
 # 4. train on scc for 10000 epochs
-# 5. consult Indrajit on noise added to simulated data - line from PDE-READ paper
-# 6. continue DeepMoD implementation

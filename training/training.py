@@ -1,6 +1,7 @@
 import torch
 from torch.utils.data import DataLoader
 import numpy as np
+import pathlib
 
 
 def compute_param_gradients(model, epoch_gradient_norms: dict) -> None:
@@ -18,7 +19,7 @@ def compute_param_gradients(model, epoch_gradient_norms: dict) -> None:
             epoch_gradient_norms[name].append(grad_norm)
 
 
-def train(optimizer:torch.optim, model, loss_fn, dataloader: DataLoader, device: torch.accelerator, Niter=10000, verbose=False) -> tuple[dict, torch.Tensor]:
+def train(optimizer:torch.optim, model, loss_fn, dataloader: DataLoader, device: torch.accelerator, model_name: str, Niter=10000, save_freq=100, verbose=False) -> tuple[dict, torch.Tensor]:
     """Training loop for a given model, loss function, data, optimizer, and device. With the option to print the results every iteration (verbose=True).
 
     Args:
@@ -38,6 +39,8 @@ def train(optimizer:torch.optim, model, loss_fn, dataloader: DataLoader, device:
     data_stats = dataloader.dataset.compute_stats()
     batch_size = dataloader.batch_size
     length = len(dataloader.dataset)
+               
+    print(f"###########################################################\n## Training {model_name} for {Niter} epochs with batch size {batch_size}. ##\n###########################################################")
 
     # Create objects to store the losses and gradient history over training (over all epochs)
     epoch_losses = []
@@ -97,6 +100,12 @@ def train(optimizer:torch.optim, model, loss_fn, dataloader: DataLoader, device:
                 np.mean(epoch_gradient_norms[name])
                 if epoch_gradient_norms[name]
                 else float("nan"))
+
+        # Save model checkpoints every save_freq iterations
+        if iteration % save_freq == 0:
+            loc = f"training/model_checkpoints/{model_name}"
+            pathlib.Path(loc).mkdir(parents=True, exist_ok=True)
+            torch.save(model.state_dict(), f'{loc}/{model_name}_epoch{iteration}.pth')
 
         # For debugging, print results at every epoch
         if verbose:

@@ -1,3 +1,4 @@
+import pathlib
 import torch
 import matplotlib.pyplot as plt
 import numpy as np
@@ -25,7 +26,9 @@ def plot_training_loss(losses: torch.Tensor, Niter: int, destination: str, model
     plt.grid(True)
 
     # Save the plot
-    fname = f"{destination}/{model_name}_trainingLoss_E={Niter}.png" 
+    loc = f"{destination}/{model_name}"
+    pathlib.Path(loc).mkdir(parents=True, exist_ok=True)
+    fname = f"{loc}/trainingLoss_epochs={Niter}.png" 
     plt.savefig(fname)
 
 
@@ -52,7 +55,9 @@ def plot_parameter_gradients(gradients: dict, Niter: int, destination: str, mode
         plt.grid(True)
 
         # Save the plot
-        fname = f"{destination}/{model_name}_gradient_norm_{param}_E={Niter}.png" 
+        loc = f"{destination}/{model_name}"
+        pathlib.Path(loc).mkdir(parents=True, exist_ok=True)
+        fname = f"{loc}/gradient_norm_{param}_epochs={Niter}.png"
         plt.savefig(fname)
         
 # def plot_predictions(X: torch.Tensor, y: torch.Tensor, pred: torch.Tensor, destination: str, model_name: str, all_steps=False, num_steps=5) -> None:
