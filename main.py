@@ -14,7 +14,7 @@ from models import neuralNetwork
 #############################
 
 torch.manual_seed(1026)
-N = 10240
+N = 1024 #10240
 Niter = 1000
 batch_size = 512
 
@@ -54,10 +54,10 @@ training_outcomes = training.train(optimizer, model, loss, train_dataloader, dev
 #################
 
 test_loss = torch.nn.L1Loss()
-test_data = construct_heat_data.HeatNoForcingDataset(N=1000)
-test_dataloader = DataLoader(test_data, batch_size=batch_size)
+test_data = construct_heat_data.HeatNoForcingDataset(N=1000, test=True)
+test_dataloader = DataLoader(test_data)
 test_stats = test_dataloader.dataset.compute_stats()
-test_outcomes = training.test(test_dataloader, model, test_loss, device)
+test_outcomes = training.test(test_dataloader, model, test_loss, device)  # TODO: check that no batches are needed in testing
 
 ###################
 # 5. Plot results #
@@ -65,7 +65,7 @@ test_outcomes = training.test(test_dataloader, model, test_loss, device)
 
 utils.plot_training_loss(training_outcomes[0]["epoch_losses"], Niter, "./results", "testNN")
 utils.plot_parameter_gradients(training_outcomes[0]["parameter_gradients"], Niter, "./results", "testNN")
-#utils.plot_predictions(test_data.get_data(), test_data.get_y(), test_outcomes[0], '', 'testNN')
+utils.plot_predictions(test_data.get_data(), test_data.get_y(), test_outcomes[0], '', 'testNN')
 
 ########################
 # 6. Compute gradients #
@@ -82,15 +82,13 @@ gradients = torch.autograd.grad(outputs=u_hat, inputs=X, grad_outputs=torch.ones
 #print(len(gradients))  # 1
 #print(gradients[0].shape)  # [N, 2]
 
-u_t = gradients[0][:,1]
+#u_t = gradients[0][:,1]
 #print(u_t.shape)  # should be [N, 1]
 
 # TODOs:
-# 1. check loss spikes - data periodicity? print the current and last 3 pred, target and t,x for each spike
-# 2. figure out coordinate gradients for constructing pde library terms (applies both to DeepMoD and PDE-READ)
-# 3. write DeepMoD loss function combining all terms
-# 4. fix utils.plot_predictions()
-# 5. modularize code: for different problems, need to construct data -> fit a model -> extract gradients library -> conduct sparse regression on library terms
+# 1. figure out coordinate gradients for constructing pde library terms (applies both to DeepMoD and PDE-READ)
+# 2. write DeepMoD loss function combining all terms
+# 3. modularize code: for different problems, need to construct data -> fit a model -> extract gradients library -> conduct sparse regression on library terms
 
 # Later:
 # - train DeepMoD workflow on scc for 10000 epochs

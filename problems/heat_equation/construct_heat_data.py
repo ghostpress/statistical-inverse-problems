@@ -8,15 +8,16 @@ from typing import List
 ###############################################
 
 class HeatNoForcingDataset(Dataset):
-    def __init__(self, theta_star=0.5, T=1.0, L=np.pi, N=100, sigma=1.0):
+    def __init__(self, theta_star=0.5, T=1.0, L=np.pi, N=100, sigma=1.0, test=False):
         """Function to initialize the dataset for the heat equation.
 
         Args:
             theta_star (float, optional): True value for the heat conductivity parameter. Defaults to 0.5.
             T (float, optional): Time boundary value. Defaults to 1.0.
-            L (_type_, optional): Space boundary value. Defaults to np.pi.
+            L (float, optional): Space boundary value. Defaults to np.pi.
             N (int, optional): Number of data points. Defaults to 100.
             sigma (float, optional): Standard deviation of Gaussian noise. Defaults to None.
+            test (bool, optional): A flag to determine whether the y should be the exact solution for testing. Defaults to False.
         """
 
         # Construct the X array with both time and space points
@@ -28,8 +29,12 @@ class HeatNoForcingDataset(Dataset):
         u_noisy = self.add_noise(self.u_star, sigma)
 
         # Construct the full dataset
-        self.data = np.array([tvec, xvec], dtype=np.float32).T             
-        self.y = u_noisy.astype(np.float32)
+        self.data = np.array([tvec, xvec], dtype=np.float32).T  
+
+        if not test:           
+            self.y = u_noisy.astype(np.float32)
+        else:
+            self.y = self.u_star.astype(np.float32)
 
     def __len__(self):
         return len(self.data)
@@ -59,7 +64,4 @@ class HeatNoForcingDataset(Dataset):
 
     def get_y(self):
         return torch.from_numpy(self.y)
-
-    def get_soln(self):
-        return torch.from_numpy(self.u_star)
 

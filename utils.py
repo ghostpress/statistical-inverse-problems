@@ -61,14 +61,36 @@ def plot_parameter_gradients(gradients: dict, Niter: int, destination: str, mode
         plt.savefig(fname)
 
 
-def plot_predictions_and_soln_heatmap(X: torch.Tensor, y: torch.Tensor, pred: torch.Tensor, destination: str, model_name: str) -> None:
-    # Sketch: 
-    # 1. compute absolute error btw prediction and target
-    # 2. create a 3-axis colormesh plot of (i) the prediction, (2) the target, and (3) the absolute error (pcolormesh)
+def plot_predictions_and_soln_heatmap(X: torch.Tensor, target: torch.Tensor, pred: torch.Tensor, destination: str, model_name: str) -> None:
+    # TODO: test with N=512
     
-    # TODO: also input the true function? if so, need dimensions to be the same as y and pred
+    # Compute the absolute error between the true solution and the predicted function
+    u_err = torch.abs(target - pred)
 
-    pass
+    plt.rc("text", usetex=True)
+    fig, axes = plt.subplots(1, 3, figsize=(15,4), sharey=True)
+
+    # Ground truth
+    m1 = axes[0].pcolormesh(X[:,0], X[:,1], target, shading="auto", cmap="viridis")
+    axes[0].set_title(r"Ground truth u_*")
+    axes[0].set_xlabel("t")
+    axes[0].set_ylabel("x")
+    fig.colorbar(m1, ax=axes[0])
+
+    # Prediction
+    m2 = axes[1].pcolormesh(X[:,0], X[:,1], target, shading="auto", cmap="viridis", vmin=target.min(), vmax=target.max())
+    axes[1].set_title(r"Prediction \hat{u}")
+    axes[1].set_xlabel("t")
+    fig.colorbar(m2, ax=axes[1])
+
+    # Absolute Error
+    c3 = axes[2].pcolormesh(X[:,0], X[:,1], u_err, shading="auto", cmap="inferno")
+    axes[2].set_title(r"Absolute error |u_ - \hat{u}|")
+    axes[2].set_xlabel("t")
+    fig.colorbar(c3, ax=axes[2])
+
+    plt.tight_layout()
+    plt.show()
         
 # def plot_predictions(X: torch.Tensor, y: torch.Tensor, pred: torch.Tensor, destination: str, model_name: str, all_steps=False, num_steps=5) -> None:
 #     """A function to plot the predicted function value against the true value, for each input in the tensor X. Saves the plots in .png format 
