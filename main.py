@@ -14,7 +14,7 @@ from models import neuralNetwork
 #############################
 
 torch.manual_seed(1026)
-N = 1024 #10240
+N = 50 # 100
 Niter = 1000
 batch_size = 512
 
@@ -22,7 +22,7 @@ batch_size = 512
 # 1. Load data #
 ################
 
-training_data = construct_heat_data.HeatNoForcingDataset(N=N)
+training_data = construct_heat_data.HeatNoForcingDataset(N_t=N, N_x=N)
 train_dataloader = DataLoader(training_data, batch_size=batch_size, shuffle=True)
 data_stats = train_dataloader.dataset.compute_stats()
 
@@ -54,10 +54,10 @@ training_outcomes = training.train(optimizer, model, loss, train_dataloader, dev
 #################
 
 test_loss = torch.nn.L1Loss()
-test_data = construct_heat_data.HeatNoForcingDataset(N=1000, test=True)
+test_data = construct_heat_data.HeatNoForcingDataset(N_t=N, N_x=N, test=True)
 test_dataloader = DataLoader(test_data)
 test_stats = test_dataloader.dataset.compute_stats()
-test_outcomes = training.test(test_dataloader, model, test_loss, device)  # TODO: check that no batches are needed in testing
+test_outcomes = training.test(test_dataloader, model, test_loss, device) 
 
 ###################
 # 5. Plot results #
@@ -65,7 +65,7 @@ test_outcomes = training.test(test_dataloader, model, test_loss, device)  # TODO
 
 utils.plot_training_loss(training_outcomes[0]["epoch_losses"], Niter, "./results", "testNN")
 utils.plot_parameter_gradients(training_outcomes[0]["parameter_gradients"], Niter, "./results", "testNN")
-utils.plot_predictions(test_data.get_data(), test_data.get_y(), test_outcomes[0], '', 'testNN')
+utils.plot_predictions_and_soln_heatmap(test_data, test_outcomes[0], "./results", "testNN")
 
 ########################
 # 6. Compute gradients #
