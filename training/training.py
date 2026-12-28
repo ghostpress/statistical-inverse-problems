@@ -39,8 +39,12 @@ def train(optimizer:torch.optim, model, loss_fn, dataloader: DataLoader, device:
     data_stats = dataloader.dataset.compute_stats()
     batch_size = dataloader.batch_size
     length = len(dataloader.dataset)
+
+    num_batches = length // batch_size
                
-    print(f"###########################################################\n## Training {model_name} for {Niter} epochs with batch size {batch_size}. ##\n###########################################################")
+    print("################################################################################")
+    print(f"## Training {model_name} for {Niter} epochs with batch size {batch_size} (total of {num_batches} batches). ##")
+    print("################################################################################")
 
     # Create objects to store the losses and gradient history over training (over all epochs)
     epoch_losses = []
@@ -49,7 +53,7 @@ def train(optimizer:torch.optim, model, loss_fn, dataloader: DataLoader, device:
         name: []
         for name, parameter in model.named_parameters()
         if parameter.requires_grad}
-
+    
     for iteration in torch.arange(0, Niter): 
         # For debugging, print results at every epoch 
         if verbose:
@@ -113,6 +117,7 @@ def train(optimizer:torch.optim, model, loss_fn, dataloader: DataLoader, device:
         else:
             if (iteration+1) % 100 == 0:
                 print(f"Epoch {iteration+1} average training loss: {epoch_losses[iteration]:>7f}")
+                # TODO: plot the target and predictions 
 
     # Update the dictionary containing the training history
     history = {"epoch_losses": epoch_losses, "parameter_gradients": gradient_history}

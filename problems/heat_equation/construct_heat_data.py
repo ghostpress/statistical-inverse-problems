@@ -22,14 +22,10 @@ class HeatNoForcingDataset(Dataset):
         # Construct the X array with both time and space points
         tvec = np.linspace(start=0, stop=T, num=N)
         xvec = np.linspace(start=0, stop=L, num=N)
-        # np.save('data/tvec.npy', tvec)
-        # np.save('data/xvec.npy', xvec)
 
         # Construct the noisy y values
-        u_star = self.compute_solution(tvec, xvec, theta_star)
-        u_noisy = self.add_noise(u_star, sigma)
-        # np.save('data/heatEquation_soln.npy', u_star)
-        # np.save(f'data/heatEquation_noise={sigma}.npy', u_noisy)
+        self.u_star = self.compute_solution(tvec, xvec, theta_star)
+        u_noisy = self.add_noise(self.u_star, sigma)
 
         # Construct the full dataset
         self.data = np.array([tvec, xvec], dtype=np.float32).T             
@@ -63,4 +59,7 @@ class HeatNoForcingDataset(Dataset):
 
     def get_y(self):
         return torch.from_numpy(self.y)
+
+    def get_soln(self):
+        return torch.from_numpy(self.u_star)
 

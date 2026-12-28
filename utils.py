@@ -59,6 +59,16 @@ def plot_parameter_gradients(gradients: dict, Niter: int, destination: str, mode
         pathlib.Path(loc).mkdir(parents=True, exist_ok=True)
         fname = f"{loc}/gradient_norm_{param}_epochs={Niter}.png"
         plt.savefig(fname)
+
+
+def plot_predictions_and_soln_heatmap(X: torch.Tensor, y: torch.Tensor, pred: torch.Tensor, destination: str, model_name: str) -> None:
+    # Sketch: 
+    # 1. compute absolute error btw prediction and target
+    # 2. create a 3-axis colormesh plot of (i) the prediction, (2) the target, and (3) the absolute error (pcolormesh)
+    
+    # TODO: also input the true function? if so, need dimensions to be the same as y and pred
+
+    pass
         
 # def plot_predictions(X: torch.Tensor, y: torch.Tensor, pred: torch.Tensor, destination: str, model_name: str, all_steps=False, num_steps=5) -> None:
 #     """A function to plot the predicted function value against the true value, for each input in the tensor X. Saves the plots in .png format 
